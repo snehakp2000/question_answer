@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:question_answer/answer_screen.dart';
+import 'package:question_answer/data/questions.dart';
 import 'package:question_answer/main_page.dart';
+import 'package:question_answer/result_screen.dart';
 
 class Quiz extends StatefulWidget {
   const Quiz({super.key});
@@ -10,25 +12,36 @@ class Quiz extends StatefulWidget {
 }
 
 class _QuizState extends State<Quiz> {
-  Widget? activeScreen;
+  List<String> selectedAnswers = [];
+  var activeScreen = "start_screen";
 
-  @override
-  void initState() {
-    activeScreen = MainPage(SwitchScreen);
-    super.initState();
+  void switchScreen() {
+    setState(() {
+      activeScreen = "answer_screen";
+    });
   }
 
-  void SwitchScreen() {
-    setState(() {
-      activeScreen = const Answer_Screen();
-    });
+  void chooseAnswer(String answer) {
+    selectedAnswers.add(answer);
+    if (selectedAnswers.length == questions.length) {
+      setState(() {
+        activeScreen = 'results_screen';
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    Widget screenWidget = MainPage(switchScreen);
+    if (activeScreen == 'answer_screen') {
+      screenWidget = Answer_Screen(onSelectedAnswer: chooseAnswer);
+    }
+    if (activeScreen == 'results_screen') {
+      screenWidget = resultScreen(selectedAnswers: selectedAnswers);
+    }
     return MaterialApp(
       home: Scaffold(
-        body: activeScreen,
+        body: screenWidget,
         backgroundColor: const Color.fromARGB(255, 106, 26, 121),
       ),
     );
